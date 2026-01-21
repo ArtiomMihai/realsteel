@@ -1,58 +1,42 @@
 package org.example.realsteel.controller;
 
-import org.example.realsteel.entity.CustomerOrder;
-import org.example.realsteel.repository.CustomerOrderRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
+import org.example.realsteel.entity.dto.OrderCreateRequest;
+import org.example.realsteel.entity.dto.OrderResponse;
+import org.example.realsteel.entity.dto.OrderUpdateRequest;
+import org.example.realsteel.service.OrderService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/orders")
+@RequiredArgsConstructor
 public class OrderController {
 
-    private final CustomerOrderRepository orderRepository;
+    private final OrderService orderService;
 
-    @Autowired
-    public OrderController(CustomerOrderRepository orderRepository) {
-        this.orderRepository = orderRepository;
-    }
-
-    // Получить все заказы
     @GetMapping
-    public List<CustomerOrder> getAllOrders() {
-        return orderRepository.findAll();
+    public List<OrderResponse> getOrder() {
+        return orderService.getAllOrders();
     }
 
-    // Получить заказ по id
-    @GetMapping("/{id}")
-    public CustomerOrder getOrderById(@PathVariable Long id) {
-        return orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+    @GetMapping("{id}")
+    public OrderResponse getOrder(@PathVariable("id") Long id) {
+        return orderService.getOrderById(id);
     }
 
-    // Создать новый заказ
+
     @PostMapping
-    public CustomerOrder createOrder(@RequestBody CustomerOrder order) {
-        return orderRepository.save(order);
+    public OrderResponse create(@RequestBody OrderCreateRequest request) {
+        return orderService.createOrder(request);
     }
 
-    // Обновить заказ
     @PutMapping("/{id}")
-    public CustomerOrder updateOrder(@PathVariable Long id, @RequestBody CustomerOrder updatedOrder) {
-        CustomerOrder order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-
-        order.setAddress(updatedOrder.getAddress());
-        order.setCardNumber(updatedOrder.getCardNumber());
-
-        return orderRepository.save(order);
+    public OrderResponse update(@PathVariable Long id, @RequestBody OrderUpdateRequest request) {
+        return orderService.updateOrder(id, request);
     }
 
-    // Удалить заказ
-    @DeleteMapping("/{id}")
-    public void deleteOrder(@PathVariable Long id) {
-        orderRepository.deleteById(id);
-    }
 }
+

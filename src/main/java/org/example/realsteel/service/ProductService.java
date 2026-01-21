@@ -1,6 +1,5 @@
 package org.example.realsteel.service;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.realsteel.entity.Product;
 import org.example.realsteel.repository.ProductRepository;
@@ -10,7 +9,6 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -20,7 +18,15 @@ public class ProductService {
                 .orElseThrow(() -> new RuntimeException("Product not found"));
     }
 
+    public Product create(Product product) {
+        return productRepository.save(product);
+    }
+
     public List<Product> getAll() {
         return productRepository.findAll();
+    }
+
+    public void delete(Long productId) {
+        productRepository.deleteById(productId);
     }
 }
